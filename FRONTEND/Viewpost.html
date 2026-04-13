@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>View Post</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="./Viewpost.css">
+  </head>
+<body>
+
+<div class="text-end p-2">
+    <a href="Feedpage.html" class="btn btn-secondary w-25"> ← Back</a>
+    <a href="Login.html" class="btn btn-danger w-25" id="logoutBtn"> Logout</a>
+</div>
+
+<!-- Loading spinner -->
+<div id="loadingMsg" class="text-center mt-5">
+    <div class="spinner-border text-primary" role="status"></div>
+    <p>Loading post...</p>
+</div>
+
+<!-- Post content -->
+<div id="postContainer" style="display:none;">
+    <div class="allPost">
+        <div class="Post">
+            <h1><button id="postTitle"></button></h1>
+            <p id="postDescription"></p>
+        </div>
+    </div>
+</div>
+
+<!-- Error message -->
+<div id="errorMsg" class="text-center mt-5" style="display:none;">
+    <h4>Post not found! <a href="Feedpage.html">Go back</a></h4>
+</div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.min.js" integrity="sha384-G/EV+4j2dNv+tEPo3++6LCgdCROaejBqfUeNjuKAiuXbjrxilcCdDz6ZAVfHWe1Y" crossorigin="anonymous"></script>
+
+<script>
+    // Logout button
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+        localStorage.removeItem('userID');
+    });
+
+    // Get postID from URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const postID = urlParams.get('postID');
+
+    if (!postID) {
+        document.getElementById('loadingMsg').style.display = 'none';
+        document.getElementById('errorMsg').style.display = 'block';
+    } else {
+        // Fetch post from backend
+        async function loadPost() {
+            try {
+                const response = await fetch(`http://localhost:3000/getPost?postID=${postID}`);
+                const data = await response.json();
+
+                document.getElementById('loadingMsg').style.display = 'none';
+
+                if (response.status === 200) {
+                    document.getElementById('postTitle').textContent = data.post.postTittle;
+                    document.getElementById('postDescription').textContent = data.post.postDescription;
+                    document.getElementById('postContainer').style.display = 'block';
+                } else {
+                    document.getElementById('errorMsg').style.display = 'block';
+                }
+
+            } catch (error) {
+                document.getElementById('loadingMsg').style.display = 'none';
+                document.getElementById('errorMsg').style.display = 'block';
+                console.error('Error loading post:', error);
+            }
+        }
+
+        loadPost();
+    }
+</script>
+
+</body>
+</html>

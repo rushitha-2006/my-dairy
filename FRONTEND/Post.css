@@ -1,0 +1,15 @@
+body{
+    background: rgb(234, 250, 246);
+}
+#PostButton
+{
+    background-image:linear-gradient(to right,rgb(209, 79, 241));
+    color: blue;
+}
+.formDiv{
+    border:1px rgb(24, 23, 22) solid;
+    padding:10px;
+    border-radius:10px;
+    background: white;
+    box-shadow:0px 0px 0px 4px rgba(0,0,0,0,4);
+}

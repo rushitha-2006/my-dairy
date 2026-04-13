@@ -1,0 +1,15 @@
+#LoginButton{
+    background:rgb(209, 79, 241);
+    color: blue;
+    
+
+}
+body
+{
+    font-family:'Courier New', Courier,monospace;
+     background: rgb(246, 256, 248);
+}
+.Login-card{
+    background: rgb(230, 246, 252);
+    
+}

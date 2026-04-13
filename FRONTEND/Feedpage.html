@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Diary - Feed</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="./Feedpage.css">
+  </head>
+  <body>
+
+<div class="text-end p-2">
+    <a href="Login.html" class="btn btn-danger w-25" id="logoutBtn">Logout</a>
+    <a href="Post.html" class="btn btn-primary w-25">New Post</a>
+</div>
+
+<!-- Loading spinner -->
+<div id="loadingMsg" class="text-center mt-5">
+    <div class="spinner-border text-primary" role="status"></div>
+    <p>Loading posts...</p>
+</div>
+
+<!-- Posts will load here -->
+<div id="postsContainer"></div>
+
+<!-- No posts message -->
+<div id="noPostsMsg" class="text-center mt-5" style="display:none;">
+    <h4>No posts yet! <a href="Post.html">Create your first post</a></h4>
+</div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.min.js" integrity="sha384-G/EV+4j2dNv+tEPo3++6LCgdCROaejBqfUeNjuKAiuXbjrxilcCdDz6ZAVfHWe1Y" crossorigin="anonymous"></script>
+
+<script>
+    const userID = localStorage.getItem('userID');
+
+    // If not logged in, redirect to login
+    if (!userID) {
+        window.location.href = "Login.html";
+    }
+
+    // Logout
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+        localStorage.removeItem('userID');
+    });
+
+    // Fetch posts from backend
+    async function loadPosts() {
+        try {
+            const response = await fetch(`http://localhost:3000/getPosts?userID=${userID}`);
+            const data = await response.json();
+
+            document.getElementById('loadingMsg').style.display = 'none';
+
+            if (!data.posts || data.posts.length === 0) {
+                document.getElementById('noPostsMsg').style.display = 'block';
+                return;
+            }
+
+            const container = document.getElementById('postsContainer');
+            container.innerHTML = '';
+
+            data.posts.forEach(post => {
+                const shortDesc = post.postDescription.length > 200
+                    ? post.postDescription.substring(0, 200) + '...'
+                    : post.postDescription;
+
+                const postHTML = `
+                <div class="allPost">
+                    <div class="Post">
+                        <h1><button>${post.postTittle}</button></h1>
+                        <p>${shortDesc}</p>
+                        <a class="ViewPost text-white" href="Viewpost.html?postID=${post.PostID}">View Post</a>
+                    </div>
+                </div>`;
+                container.innerHTML += postHTML;
+            });
+
+        } catch (error) {
+            document.getElementById('loadingMsg').style.display = 'none';
+            console.error('Error loading posts:', error);
+            alert('Failed to load posts. Please try again.');
+        }
+    }
+
+    loadPosts();
+</script>
+
+  </body>
+</html>
